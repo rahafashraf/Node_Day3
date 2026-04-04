@@ -1,0 +1,21 @@
+import db from "../config/firebase.js";
+import bcrypt from "bcrypt";
+
+const userCollection = db.collection("users");
+
+export const creatUser = async (data) => {
+  const hashedPassword = bcrypt.hashSync(data.password, 10);
+
+  const doc = await userCollection.add({
+    name: data.name,
+    email: data.email,
+    password: hashedPassword,
+    phone: data.phone,
+    role: "user",
+    isConfirmed: "false",
+    createdAt: new Date().toISOString().split("T")[0],
+    updatedAt: new Date().toISOString().split("T")[0]
+  });
+
+  return doc.id;
+}
