@@ -32,14 +32,18 @@ export const registerSchema = Joi.object({
 });
 
 export const loginSchema = Joi.object({
-  email: Joi.string().required().email().messages({
+  email: Joi.string().email().messages({
     "string.base": "Entre correct email",
     "string.email": "Email must be a valid email",
-    "any.required": "Email is required"
+  }),
+
+  phone: Joi.string().pattern(/^01[0125][0-9]{8}$/).messages({
+    "string.base": "Phone must be a string",
+    "string.pattern.base": "Phone must be a valid Egyptian phone number",
   }),
 
   password: Joi.string().required().messages({
     "string.base": "Entre correct password",
     "any.required": "Password is required"
   })
-});
+}).or("email", "phone");

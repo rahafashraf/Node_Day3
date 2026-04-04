@@ -17,7 +17,12 @@ export const checkEmailRegister = async (req, res, next) => {
 
 export const checkEmailLogin = async (req, res, next) => {
   try {
-    const snapshot = await userCollection.where("email", "==", req.body.email).get();
+    const email = req.body.email;
+    const phone = req.body.phone;
+    const field = email ? "email" : "phone";
+    const value = email || phone;
+
+    const snapshot = await userCollection.where(field, "==", value).get();
     if (snapshot.empty) {
       res.status(404).json({ message: "Account doesn't exist" });
     } else {

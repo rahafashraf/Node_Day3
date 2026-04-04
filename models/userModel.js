@@ -19,3 +19,8 @@ export const creatUser = async (data) => {
 
   return doc.id;
 }
+
+export const confirmUser = async (email) => {
+  const snapshot = await userCollection.where("email", "==", email).get();
+  await userCollection.doc(snapshot.docs[0].id).update({ isConfirmed: true });
+}
