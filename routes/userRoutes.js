@@ -1,9 +1,10 @@
 import express from "express"
-import { register } from "../controller/userController.js";
-import { checkEmailRegister } from "../middleware/checkEmail.js";
-import { userValidation } from "../middleware/validation.js";
+import { login, register } from "../controller/userController.js";
+import { checkEmailLogin, checkEmailRegister } from "../middleware/checkEmail.js";
+import { loginValidation, registerValidation } from "../middleware/validation.js";
 
 const userRoutes = express.Router();
-userRoutes.post("/register", userValidation, checkEmailRegister, register);
+userRoutes.post("/register", registerValidation, checkEmailRegister, register);
+userRoutes.post("/login", loginValidation, checkEmailLogin, login);
 
 export default userRoutes;

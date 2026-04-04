@@ -1,6 +1,6 @@
 import Joi from "joi";
 
-const userSchema = Joi.object({
+export const registerSchema = Joi.object({
   name: Joi.string().required().min(3).max(20).messages({
     "string.base": "Name must be a string",
     "string.min": "Name must be at least 3 characters",
@@ -31,4 +31,15 @@ const userSchema = Joi.object({
   })
 });
 
-export default userSchema;
+export const loginSchema = Joi.object({
+  email: Joi.string().required().email().messages({
+    "string.base": "Entre correct email",
+    "string.email": "Email must be a valid email",
+    "any.required": "Email is required"
+  }),
+
+  password: Joi.string().required().messages({
+    "string.base": "Entre correct password",
+    "any.required": "Password is required"
+  })
+});

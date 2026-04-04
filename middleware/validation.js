@@ -1,8 +1,18 @@
-import userSchema from "../validation/userValidation.js";
+import { registerSchema, loginSchema } from "../validation/userValidation.js";
 
-export const userValidation = async (req, res, next) => {
+export const registerValidation = async (req, res, next) => {
   try {
-    const value = await userSchema.validateAsync(req.body);
+    const value = await registerSchema.validateAsync(req.body);
+    req.body = value;
+    next();
+  } catch (e) {
+    res.status(400).json({ message: e.message });
+  }
+}
+
+export const loginValidation = async (req, res, next) => {
+  try {
+    const value = await loginSchema.validateAsync(req.body);
     req.body = value;
     next();
   } catch (e) {

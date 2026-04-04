@@ -1,5 +1,6 @@
 import express from "express";
 import userRoutes from "./routes/userRoutes.js";
+import "dotenv/config"
 
 const app = express();
 app.use(express.json());
