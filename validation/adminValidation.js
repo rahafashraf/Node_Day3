@@ -43,3 +43,22 @@ export const validateUpdateRole = (req, res, next) => {
     }
     next();
 };
+
+
+
+export const validateProduct = (req, res, next) => {
+    const schema = Joi.object({
+        name: Joi.string().required(),
+        price: Joi.number().positive().required(),
+        description: Joi.string().required(),
+        category: Joi.string().required(),
+        stock: Joi.number().integer().min(0).required(),
+        image: Joi.string().uri().allow("")
+    });
+
+    const { error } = schema.validate(req.body);
+    if (error) {
+        return res.status(400).json({ status: 'fail', message: error.details[0].message });
+    }
+    next();
+};

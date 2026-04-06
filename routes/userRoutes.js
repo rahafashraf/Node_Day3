@@ -8,4 +8,6 @@ userRoutes.post("/register", registerValidation, checkEmailRegister, register);
 userRoutes.post("/login", loginValidation, checkEmailLogin, login);
 userRoutes.get("/confirm-email/:token", confirmEmail);
 
+
+
 export default userRoutes;
