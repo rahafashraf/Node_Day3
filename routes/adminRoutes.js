@@ -1,6 +1,6 @@
 import express from 'express';
 const adminRoutes = express.Router();
-import { getAllUsers, restrictUser } from '../controller/adminController.js';
+import { getAllUsers, restrictUser, getAllProducts } from '../controller/adminController.js';
 import { restrictToAdmin } from '../middleware/authRole.js';
 import { validateUserId, validateProductId } from '../validation/adminValidation.js';
 import { addProduct, getAllProducts, updateProduct, deleteProduct } from '../controller/productController.js';
