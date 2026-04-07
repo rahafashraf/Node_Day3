@@ -1,26 +1,29 @@
-import db from '../config/firebase.js';
+import { 
+  addCategoryModel, 
+  getAllCategoriesModel, 
+  getCategoryByIdModel, 
+  updateCategoryModel, 
+  deleteCategoryModel,
+  getProductsByCategoryModel 
+} from '../models/categoryModels.js';
+
 
 export const addCategory = async (req, res) => {
   try {
     const { name } = req.body;
-
-    const docRef = await db.collection('categories').add({ name: name.trim() });
-
+    const docRef = await addCategoryModel(name);
     res.status(201).json({ id: docRef.id, name: name.trim() });
-
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: 'Failed to add category' });
   }
 };
 
+
 export const getCategories = async (req, res) => {
   try {
-    const snapshot = await db.collection('categories').get();
-    const categories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const categories = await getAllCategoriesModel();
     res.json(categories);
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: 'Failed to fetch categories' });
   }
 };
@@ -29,7 +32,7 @@ export const getCategories = async (req, res) => {
 export const getCategoryById = async (req, res) => {
   try {
     const { id } = req.params;
-    const doc = await db.collection('categories').doc(id).get();
+    const doc = await getCategoryByIdModel(id);
 
     if (!doc.exists) {
       return res.status(404).json({ error: 'Category not found' });
@@ -37,7 +40,6 @@ export const getCategoryById = async (req, res) => {
 
     res.json({ id: doc.id, ...doc.data() });
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: 'Failed to fetch category' });
   }
 };
@@ -47,18 +49,14 @@ export const updateCategory = async (req, res) => {
     const { id } = req.params;
     const { name } = req.body;
 
-    const docRef = db.collection('categories').doc(id);
-    const doc = await docRef.get();
-
+    const doc = await getCategoryByIdModel(id);
     if (!doc.exists) {
       return res.status(404).json({ error: 'Category not found' });
     }
 
-    await docRef.update({ name: name.trim() });
+    await updateCategoryModel(id, name);
     res.json({ message: "Category updated successfully", id, name: name.trim() });
-
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: 'Failed to update category' });
   }
 };
@@ -66,43 +64,34 @@ export const updateCategory = async (req, res) => {
 export const deleteCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    const docRef = db.collection("categories").doc(id);
-    const doc = await docRef.get();
+    const doc = await getCategoryByIdModel(id);
 
     if (!doc.exists) {
       return res.status(404).json({ message: "Category not found" });
     }
 
-    await docRef.delete();
+    await deleteCategoryModel(id);
     res.json({ message: "Category deleted successfully" });
-
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: error.message });
   }
 };
 
+
 export const getCategoriesWithProducts = async (req, res) => {
   try {
-    const categoriesSnapshot = await db.collection('categories').get();
-    const categories = [];
+    const categories = await getAllCategoriesModel();
+    
+    
+    const categoriesWithProducts = await Promise.all(
+      categories.map(async (category) => {
+        const products = await getProductsByCategoryModel(category.id);
+        return { ...category, products };
+      })
+    );
 
-    for (const doc of categoriesSnapshot.docs) {
-      const category = { id: doc.id, ...doc.data() };
-
-      const productsSnapshot = await db
-        .collection('products')
-        .where('categoryId', '==', doc.id)
-        .get();
-
-      const products = productsSnapshot.docs.map(pdoc => ({ id: pdoc.id, ...pdoc.data() }));
-      categories.push({ ...category, products });
-    }
-
-    res.json(categories);
-
+    res.json(categoriesWithProducts);
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: 'Failed to fetch categories with products' });
   }
 };
