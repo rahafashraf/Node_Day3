@@ -3,9 +3,10 @@ import db from "../config/firebase.js";
 const categoryCollection = db.collection("categories");
 
 
-export const addCategoryModel = async (name) => {
+export const addCategoryModel = async (name, type) => {
   const docRef = await categoryCollection.add({ 
-    name: name.trim() 
+    name: name.trim() ,
+    type: type.trim()
   });
   return docRef;
 };

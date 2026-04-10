@@ -9,6 +9,7 @@ import {
 } from '../models/productModels.js';
 import { getCategoryByIdModel } from '../models/categoryModels.js'; 
 
+
 export const addProduct = async (req, res) => {
   try {
     const { name, price, categoryId, description, image, stock } = req.body;
@@ -17,16 +18,38 @@ export const addProduct = async (req, res) => {
       return res.status(400).json({ error: 'All fields are required' });
     }
 
-  
     const categoryDoc = await getCategoryByIdModel(categoryId);
+
     if (!categoryDoc.exists) {
-      return res.status(400).json({ error: 'Category not found' });
+      return res.status(404).json({ error: 'Category not found' });
     }
 
-    await addProductModel({ name, price, categoryId, description, image, stock });
-    res.status(201).json({ message: 'Product added successfully' });
+    const categoryData = categoryDoc.data();
+    const categoryType = categoryData.type;
+
+    const productData = {
+      name,
+      nameLower: name.toLowerCase(),
+      price,
+      categoryId,
+      description,
+      image,
+      stock,
+      type: categoryType 
+    };
+
+    const docRef = await addProductModel(productData);
+
+    return res.status(201).json({
+      message: 'Product added successfully',
+     
+
+     
+    });
+
+
   } catch (error) {
-    res.status(500).json({ error: 'Failed to add product' });
+    return res.status(500).json({ error: 'Server error' });
   }
 };
 

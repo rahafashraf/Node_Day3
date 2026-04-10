@@ -10,9 +10,15 @@ import {
 
 export const addCategory = async (req, res) => {
   try {
-    const { name } = req.body;
-    const docRef = await addCategoryModel(name);
-    res.status(201).json({ id: docRef.id, name: name.trim() });
+    const { name, type } = req.body;
+    
+    if (!name || !type) {
+      return res.status(400).json({ error: 'Name and Type are required' });
+    }
+    const docRef = await addCategoryModel(name, type);
+
+    res.status(201).json({ id: docRef.id, name: name.trim(), type: type.trim() });
+
   } catch (error) {
     res.status(500).json({ error: 'Failed to add category' });
   }
@@ -23,7 +29,8 @@ export const getCategories = async (req, res) => {
   try {
     const categories = await getAllCategoriesModel();
     res.json(categories);
-  } catch (error) {
+  } 
+  catch (error) {
     res.status(500).json({ error: 'Failed to fetch categories' });
   }
 };

@@ -13,8 +13,8 @@ app.use(express.json());
 //routes
 app.use(userRoutes);
 app.use('/', adminRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/categories', categoryRoutes);
+app.use('/products', productRoutes);
+app.use('/categories', categoryRoutes);
 
 
 app.listen(3000, () => {
